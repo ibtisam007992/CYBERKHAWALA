@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر خولة بنت حكيم للأمن السيبراني</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00d2d3;
+            --danger-color: #ff4757;
+            --success-color: #2ed573;
+            --bg-dark: #0f141e;
+            --bg-panel: rgba(22, 33, 62, 0.8);
+            --text-main: #ecf0f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-dark); color: var(--text-main);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 210, 211, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(255, 71, 87, 0.08), transparent 25%);
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%; padding: 20px; text-align: center; background: rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid var(--primary-color); box-shadow: 0 0 20px rgba(0, 210, 211, 0.2);
+            margin-bottom: 30px; display: flex; flex-direction: column; align-items: center; gap: 15px;
+            position: relative; z-index: 3;
+        }
+        
+        .school-logo {
+            width: 120px; height: 120px; object-fit: cover; border-radius: 50%;
+            border: 3px solid var(--primary-color); box-shadow: 0 0 15px rgba(0, 210, 211, 0.5);
+        }
+
+        header h1 { color: var(--primary-color); text-shadow: 0 0 10px rgba(0, 210, 211, 0.5); font-size: 2.5em; letter-spacing: 2px; }
+        .credits { color: #feca57; font-size: 1.1em; font-weight: bold; margin-top: -10px; }
+
+        .container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 25px; width: 95%; max-width: 1300px;
+            position: relative; z-index: 2; margin-bottom: 50px;
+        }
+
+        .panel, .container-upgrade {
+            background: var(--bg-panel); backdrop-filter: blur(12px); border: 1px solid rgba(0, 210, 211, 0.3);
+            border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 15px rgba(0, 210, 211, 0.1);
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .container-upgrade { grid-column: 1 / -1; }
+
+        .panel:hover, .container-upgrade:hover {
+            transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0, 210, 211, 0.2), inset 0 0 20px rgba(0, 210, 211, 0.15);
+        }
+
+        .panel h2, .container-upgrade h2 { color: #feca57; border-bottom: 2px solid #feca57; padding-bottom: 10px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 1.3em;}
+
+        input[type="text"], input[type="password"], input[type="range"], select {
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.6); border: 1px solid #feca57;
+            color: #00d2d3; border-radius: 8px; outline: none; margin-bottom: 15px; font-size: 1em;
+            transition: 0.3s; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        input:focus, select:focus { box-shadow: 0 0 20px rgba(254, 202, 87, 0.4), inset 0 0 10px rgba(254, 202, 87, 0.2); transform: scale(1.02); }
+
+        .btn {
+            background: var(--primary-color); color: #1a1a2e; border: 1px solid #00d2d3; padding: 10px 15px;
+            font-size: 1em; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.3s;
+            width: 100%; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;
+        }
+        .btn:hover { background: #00d2d3; color: #1a1a2e; box-shadow: 0 0 15px #00d2d3; transform: scale(1.03); }
+        .btn-danger { background: transparent; color: var(--danger-color); border-color: var(--danger-color); }
+        .btn-danger:hover { background: var(--danger-color); color: #fff; box-shadow: 0 0 15px var(--danger-color); }
+
+        .feedback { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-weight: bold; animation: fadeIn 0.5s ease; font-size: 0.9em; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* الألعاب والستايلات الخاصة */
+        .strength-meter { height: 10px; background: #333; border-radius: 5px; margin-bottom: 15px; overflow: hidden; }
+        .strength-meter-fill { height: 100%; width: 0%; transition: 0.5s ease; border-radius: 5px; }
+        .chat-box { height: 150px; background: rgba(0,0,0,0.4); border-radius: 8px; padding: 10px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 80%; padding: 8px; border-radius: 8px; font-size: 0.9em; }
+        .msg.bot { background: rgba(255, 71, 87, 0.2); border: 1px solid var(--danger-color); align-self: flex-start; }
+        .msg.user { background: rgba(0, 210, 211, 0.2); border: 1px solid var(--primary-color); align-self: flex-end; }
+        .terminal { background: #000; color: #0f0; font-family: monospace; padding: 15px; border-radius: 8px; height: 120px; overflow-y: auto; position: relative; font-size: 0.9em; }
+        
+        .email-mockup { background: #eee; color: #333; padding: 10px; border-radius: 5px; font-family: sans-serif; text-align: right; border: 2px solid var(--primary-color); }
+        .phish-clue { cursor: crosshair; padding: 2px; border-radius: 3px; border: 1px dashed transparent; transition: 0.3s; }
+        .phish-clue:hover { border-color: var(--danger-color); background: rgba(255, 71, 87, 0.1); }
+        .phish-found { background: var(--danger-color) !important; color: #fff !important; text-decoration: line-through; pointer-events: none; }
+        
+        .virus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+        .virus-cell { background: rgba(0,0,0,0.5); border: 1px solid var(--primary-color); height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5em; cursor: crosshair; }
+        .virus-icon { color: var(--danger-color); opacity: 0; transform: scale(0.5); transition: 0.1s; pointer-events: none; }
+        .virus-active .virus-icon { opacity: 1; transform: scale(1.2); }
+        
+        .crypto-box { background: #000; border: 1px solid #0f0; padding: 10px; text-align: center; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 0 10px rgba(0, 255, 0, 0.2); color: #0f0; letter-spacing: 5px; font-size: 1.2em; font-family: monospace; }
+        .progress-container { width: 100%; background: #333; height: 20px; border-radius: 10px; overflow: hidden; margin-bottom: 10px; position: relative;}
+        .progress-bar { height: 100%; background: var(--danger-color); width: 0%; transition: 0.1s; }
+        .progress-bar.safe { background: var(--success-color); }
+
+        .flex-btns { display: flex; gap: 10px; }
+        .grid-options { display: grid; grid-template-columns: 1fr; gap: 5px; }
+        
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%); background-size: 100% 4px; z-index: 9999; pointer-events: none; }
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #0f141e; } ::-webkit-scrollbar-thumb { background: #00d2d3; border-radius: 4px; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="khawala.jpg" alt="شعار المدرسة" class="school-logo" onerror="this.src='https://via.placeholder.com/120/00d2d3/1a1a2e?text=Logo'">
+        <h1><i class="fas fa-shield-alt"></i> مختبر خولة بنت حكيم للأمن السيبراني</h1>
+        <p class="credits">إعداد وتصميم: معلمة تقنية المعلومات ابتسام الرواس</p>
+        <p>محطة المحاكاة التفاعلية - 24 وحدة أمنية لتدريب طالبات الصف التاسع</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="container-upgrade">
+            <h2><i class="fas fa-file-video"></i> دليلك لحياة رقمية أكثر أماناً</h2>
+            <div style="border-radius: 10px; border: 2px solid #00d2d3; overflow: hidden; background: #000;">
+                <video width="100%" controls>
+                    <source src="الأمن_السيبراني__دليلك_لحياة_رقمية_أكثر_أمانًا.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-key"></i> 1. مناعة كلمة المرور</h2>
+            <input type="password" id="pwd-input" placeholder="اكتبي كلمة المرور هنا..." oninput="checkStrength()">
+            <div class="strength-meter"><div class="strength-meter-fill" id="pwd-fill"></div></div>
+            <p id="pwd-feedback" style="font-size: 0.85em; color: #ccc;">النتيجة...</p>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-robot"></i> 2. الهندسة الاجتماعية</h2>
+            <div class="chat-box" id="chat-box">
+                <div class="msg bot">الدعم الفني: يرجى تزويدنا بكلمة المرور لتأمين حسابك فوراً.</div>
+            </div>
+            <div class="flex-btns">
+                <input type="text" id="chat-input" placeholder="ردك...">
+                <button class="btn" style="width: 40%;" onclick="sendChat()">إرسال</button>
+            </div>
+            <div id="chat-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-sync-alt"></i> 3. إدارة الترقيعات</h2>
+            <p>تأجيل التحديث لمدة: <span id="days-val" style="color:var(--primary-color);">0</span> يوم</p>
+            <input type="range" id="update-slider" min="0" max="30" value="0" oninput="document.getElementById('days-val').innerText = this.value">
+            <button class="btn" onclick="applyUpdate()">تأكيد</button>
+            <div id="update-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-terminal"></i> 4. الرصد السيبراني</h2>
+            <div class="terminal" id="terminal-screen">> النظام جاهز...<br></div>
+            <button class="btn btn-danger" style="margin-top:10px;" onclick="simulateAttack()">محاكاة هجوم</button>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-envelope-open-text"></i> 5. صائد التصيد</h2>
+            <p>انقري على 3 علامات احتيالية:</p>
+            <div class="email-mockup">
+                <p>من: <span class="phish-clue" onclick="catchPhish(this)">admin@khawla-update.xyz</span></p>
+                <p>الموضوع: <span class="phish-clue" onclick="catchPhish(this)">حظر حسابك فوراً!</span></p>
+                <p><a href="javascript:void(0)" class="phish-clue" onclick="catchPhish(this)">http://bit.ly/login-now</a></p>
+            </div>
+            <p id="phish-score" style="color:var(--primary-color); font-size:0.9em; margin-top:5px;">اكتشاف: 0/3</p>
+            <div id="phish-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-bug"></i> 6. مكافحة الفيروسات</h2>
+            <div class="virus-grid" id="virus-grid">
+                <div class="virus-cell" onclick="hitVirus(this)"><i class="fas fa-spider virus-icon"></i></div>
+                <div class="virus-cell" onclick="hitVirus(this)"><i class="fas fa-bug virus-icon"></i></div>
+                <div class="virus-cell" onclick="hitVirus(this)"><i class="fas fa-biohazard virus-icon"></i></div>
+                <div class="virus-cell" onclick="hitVirus(this)"><i class="fas fa-bug virus-icon"></i></div>
+                <div class="virus-cell" onclick="hitVirus(this)"><i class="fas fa-spider virus-icon"></i></div>
+                <div class="virus-cell" onclick="hitVirus(this)"><i class="fas fa-biohazard virus-icon"></i></div>
+            </div>
+            <button class="btn" id="virus-btn" onclick="startVirusGame()">ابدأ الفحص (الهدف: 5)</button>
+            <div id="virus-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-unlock-alt"></i> 7. التشفير (Cryptography)</h2>
+            <div class="crypto-box">ر ك م ا ي و ر س ل م ل ة</div>
+            <div class="flex-btns">
+                <input type="text" id="crypto-input" placeholder="الكلمة...">
+                <button class="btn" style="width: 40%;" onclick="checkCrypto()">فك</button>
+            </div>
+            <div id="crypto-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-link"></i> 8. الروابط الآمنة</h2>
+            <p>أيهما الرابط الرسمي للمدرسة؟</p>
+            <div class="grid-options">
+                <button class="btn btn-danger" onclick="showGRes('g8-res', false, 'خطأ! هذا رابط مزيف (حرف l مستبدل بـ 1)')">khawla-schoo1.om</button>
+                <button class="btn" onclick="showGRes('g8-res', true, 'صحيح! هذا هو النطاق السليم')">khawla-school.om</button>
+            </div>
+            <div id="g8-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-wall-brick"></i> 9. جدار الحماية (Firewall)</h2>
+            <p id="fw-ip" style="font-family:monospace; color:#feca57; font-size:1.2em; text-align:center;">IP: 185.15.2.19</p>
+            <div class="flex-btns">
+                <button class="btn" onclick="checkFW(true)">السماح</button>
+                <button class="btn btn-danger" onclick="checkFW(false)">حظر</button>
+            </div>
+            <div id="fw-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-mobile-alt"></i> 10. المصادقة الثنائية 2FA</h2>
+            <button class="btn" onclick="start2FA()" id="btn-2fa">إرسال الرمز</button>
+            <h3 id="code-2fa" style="text-align:center; letter-spacing:10px; color:#feca57; height:30px;"></h3>
+            <div class="flex-btns">
+                <input type="text" id="input-2fa" placeholder="أدخلي الرمز...">
+                <button class="btn" onclick="verify2FA()">تحقق</button>
+            </div>
+            <div id="res-2fa" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-network-wired"></i> 11. صد هجوم DDoS</h2>
+            <p>خوادم المدرسة تتعرض لضغط! لا تدعي الشريط يمتلئ.</p>
+            <div class="progress-container"><div class="progress-bar" id="ddos-bar"></div></div>
+            <button class="btn" onclick="mitigateDDoS()">تخفيف الحمل (انقري بسرعة)</button>
+            <div id="ddos-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-door-open"></i> 12. أمن المنافذ (Ports)</h2>
+            <p>أغلقي المنفذ غير الآمن للتحكم عن بعد (Telnet):</p>
+            <div class="grid-options">
+                <button class="btn" onclick="showGRes('g12-res', false, 'خطأ، هذا منفذ التصفح الآمن')">Port 443 (HTTPS)</button>
+                <button class="btn btn-danger" onclick="showGRes('g12-res', true, 'ممتاز! Telnet غير مشفر ويجب إغلاقه')">Port 23 (Telnet)</button>
+                <button class="btn" onclick="showGRes('g12-res', false, 'خطأ، هذا منفذ التصفح العادي')">Port 80 (HTTP)</button>
+            </div>
+            <div id="g12-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-skull-crossbones"></i> 13. هجوم الفدية</h2>
+            <p>اكتبي <strong style="color:var(--danger-color);">ABORT</strong> قبل انتهاء الوقت!</p>
+            <p id="ransom-time" style="font-size:2em; text-align:center; color:var(--danger-color);">10</p>
+            <div class="flex-btns">
+                <input type="text" id="ransom-in" placeholder="اكتبي الكلمة هنا...">
+                <button class="btn" onclick="stopRansom()">إيقاف</button>
+            </div>
+            <div id="ransom-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-tablet-alt"></i> 14. تتبع الأجهزة (MDM)</h2>
+            <p>أغلقي جهازك اللوحي (Huawei iPad) المفقود في منطقة عوقد:</p>
+            <div class="grid-options">
+                <button class="btn" onclick="showGRes('g14-res', false, 'خطأ، هذا هاتف في صلالة الجديدة')">هاتف ذكي - صلالة الجديدة</button>
+                <button class="btn btn-danger" onclick="showGRes('g14-res', true, 'تم إرسال أمر القفل والمسح عن بعد بنجاح!')">Huawei iPad - عوقد</button>
+                <button class="btn" onclick="showGRes('g14-res', false, 'خطأ، هذا حاسوب المدرسة')">حاسوب مكتبي - المدرسة</button>
+            </div>
+            <div id="g14-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-database"></i> 15. حقن قاعدة البيانات (SQLi)</h2>
+            <p>أي من هذه المدخلات يمثل هجوماً على قاعدة البيانات؟</p>
+            <div class="grid-options">
+                <button class="btn" onclick="showGRes('g15-res', false, 'نص عادي وآمن')">Ebtisam_2026</button>
+                <button class="btn btn-danger" onclick="showGRes('g15-res', true, 'صحيح! هذا كود خبيث لتجاوز التحقق')">' OR 1=1 --</button>
+            </div>
+            <div id="g15-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-user-shield"></i> 16. صلاحيات التطبيقات</h2>
+            <p>تطبيق "آلة حاسبة" يطلب الوصول إلى:</p>
+            <ul style="margin-right:20px; color:#feca57; font-size:0.9em;"><li>جهات الاتصال</li><li>الكاميرا</li><li>الموقع الجغرافي</li></ul>
+            <div class="flex-btns" style="margin-top:10px;">
+                <button class="btn" onclick="showGRes('g16-res', false, 'خطأ كارثي! الآلة الحاسبة لا تحتاج لهذه الصلاحيات')">السماح</button>
+                <button class="btn btn-danger" onclick="showGRes('g16-res', true, 'قرار سليم. هذا التطبيق ينتهك الخصوصية')">رفض</button>
+            </div>
+            <div id="g16-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-user-secret"></i> 17. التهديد الداخلي</h2>
+            <p>حددي السجل المشبوه في نظام درجات الصف التاسع:</p>
+            <div class="grid-options">
+                <button class="btn" onclick="showGRes('g17-res', false, 'طبيعي')">دخول معلم - 8:30 صباحاً</button>
+                <button class="btn btn-danger" onclick="showGRes('g17-res', true, 'صحيح! دخول خارج أوقات العمل مشبوه جداً')">دخول إداري - 3:00 فجراً</button>
+                <button class="btn" onclick="showGRes('g17-res', false, 'طبيعي')">تصدير تقرير - 11:00 صباحاً</button>
+            </div>
+            <div id="g17-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-wifi"></i> 18. أمن الشبكات اللاسلكية</h2>
+            <p>ما هو التشفير الأكثر أماناً لشبكة مختبر الحاسوب؟</p>
+            <div class="grid-options">
+                <button class="btn" onclick="showGRes('g18-res', false, 'سهل الاختراق جداً')">WEP</button>
+                <button class="btn" onclick="showGRes('g18-res', false, 'شبكة مفتوحة! خطر كبير')">Open (بدون رمز)</button>
+                <button class="btn btn-danger" onclick="showGRes('g18-res', true, 'ممتاز! التشفير الأحدث والأقوى')">WPA3</button>
+            </div>
+            <div id="g18-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-cookie-bite"></i> 19. ملفات الارتباط (Cookies)</h2>
+            <p>ما هي الملفات التي يجب رفضها لحماية الخصوصية؟</p>
+            <div class="grid-options">
+                <button class="btn" onclick="showGRes('g19-res', false, 'هذه ضرورية لعمل الموقع')">الأساسية (Essential)</button>
+                <button class="btn btn-danger" onclick="showGRes('g19-res', true, 'صحيح! هذه تتتبع نشاطك لجهات خارجية')">التتبع (Tracking)</button>
+            </div>
+            <div id="g19-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-cloud-upload-alt"></i> 20. النسخ الاحتياطي</h2>
+            <p>انقري "مزامنة" عندما يصل المؤشر للون الأخضر لتأمين بيانات المدرسة:</p>
+            <div class="progress-container"><div class="progress-bar safe" id="sync-bar"></div></div>
+            <button class="btn" onclick="doSync()">مزامنة البيانات</button>
+            <div id="g20-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fab fa-whatsapp"></i> 21. أمن نظام التواصل</h2>
+            <p>نظام التواصل المدرسي عبر الواتساب استقبل طلب تسجيل من رقم دولي مجهول (+999...).</p>
+            <div class="flex-btns">
+                <button class="btn btn-danger" onclick="showGRes('g21-res', true, 'سليم! حماية النظام من الأرقام الوهمية')">حظر الرقم</button>
+                <button class="btn" onclick="showGRes('g21-res', false, 'خطأ! قد يكون محاولة اختراق أو سبام')">قبول الإضافة</button>
+            </div>
+            <div id="g21-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-box-open"></i> 22. بيئة العزل (Sandbox)</h2>
+            <button class="btn" id="sand-btn" onclick="runSand()">تشغيل الملف المشبوه</button>
+            <button class="btn btn-danger" style="display:none;" id="iso-btn" onclick="isoSand()">عزل فوري!</button>
+            <div id="g22-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-share-alt"></i> 23. المشاركة المفرطة (Oversharing)</h2>
+            <p>أي تغريدة تعتبر خطراً أمنياً هندسياً؟</p>
+            <div class="grid-options">
+                <button class="btn btn-danger" onclick="showGRes('g23-res', true, 'صحيح! إعلان السفر يخبر اللصوص بفراغ المنزل')">"أنا وعائلتي مسافرون لمدة شهر!"</button>
+                <button class="btn" onclick="showGRes('g23-res', false, 'لا بأس، لا توجد معلومات حساسة')">"يوم جميل في المدرسة"</button>
+            </div>
+            <div id="g23-res" class="feedback"></div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fas fa-fingerprint"></i> 24. دالة التجزئة (Hash)</h2>
+            <p>حولي الكلمة إلى بصمة رقمية مشفرة:</p>
+            <div class="flex-btns">
+                <input type="text" id="hash-in" placeholder="اكتبي أي كلمة...">
+                <button class="btn" style="width: 40%;" onclick="makeHash()">تشفير</button>
+            </div>
+            <p id="hash-out" style="font-family:monospace; color:#00d2d3; word-break:break-all; margin-top:5px;"></p>
+        </div>
+
+    </div>
+
+    <canvas id="matrix-canvas" style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1;"></canvas>
+
+    <script>
+        // دالة الملاحظات الموحدة (توفر مساحة الكود)
+        function showGRes(id, success, msg) {
+            let res = document.getElementById(id);
+            res.style.display = 'block';
+            res.innerHTML = (success ? "✅ " : "❌ ") + msg;
+            res.style.background = success ? "rgba(46, 213, 115, 0.2)" : "rgba(255, 71, 87, 0.2)";
+            res.style.border = "1px solid " + (success ? "var(--success-color)" : "var(--danger-color)");
+            res.style.color = success ? "var(--success-color)" : "var(--danger-color)";
+        }
+
+        // 1. Password
+        function checkStrength() {
+            let val = document.getElementById('pwd-input').value;
+            let fill = document.getElementById('pwd-fill');
+            let feed = document.getElementById('pwd-feedback');
+            let str = 0;
+            if(val.length > 7) str += 25;
+            if(/[A-Z]/.test(val)) str += 25;
+            if(/[0-9]/.test(val)) str += 25;
+            if(/[^a-zA-Z\d]/.test(val)) str += 25;
+            fill.style.width = str + '%';
+            if(str === 0) { fill.style.background = '#333'; feed.innerText = '...'; }
+            else if(str <= 25) { fill.style.background = '#ff4757'; feed.innerText = 'ضعيفة جداً ❌'; }
+            else if(str <= 50) { fill.style.background = '#ffa502'; feed.innerText = 'متوسطة ⚠️'; }
+            else if(str <= 75) { fill.style.background = '#2ed573'; feed.innerText = 'جيدة ✓'; }
+            else { fill.style.background = '#00d2d3'; feed.innerText = 'ممتازة 🛡️'; }
+        }
+
+        // 2. Chatbot
+        function sendChat() {
+            let input = document.getElementById('chat-input');
+            let txt = input.value.trim();
+            if(!txt) return;
+            document.getElementById('chat-box').innerHTML += `<div class="msg user">${txt}</div>`;
+            input.value = '';
+            let safe = txt.includes("لا") || txt.includes("لن") || txt.includes("رفض");
+            setTimeout(() => showGRes('chat-res', safe, safe ? "تصرف سليم!" : "احذري، هذا اختراق هندسي."), 400);
+        }
+
+        // 3. Update
+        function applyUpdate() {
+            let days = document.getElementById('update-slider').value;
+            showGRes('update-res', days==0, days==0 ? "تحديث فوري آمن." : "خطر! تأجيل التحديث يترك ثغرات.");
+        }
+
+        // 4. Terminal
+        function simulateAttack() {
+            let t = document.getElementById('terminal-screen');
+            let att = ["> تحذير: محاولة دخول فاشلة...", "> صد هجوم DDoS...", "> حظر برمجية خبيثة..."];
+            t.innerHTML += `<span style="color:#ff4757;">${att[Math.floor(Math.random()*att.length)]}</span><br>`;
+            t.scrollTop = t.scrollHeight;
+        }
+
+        // 5. Phishing
+        let phishCount = 0;
+        function catchPhish(el) {
+            if(!el.classList.contains('phish-found')) {
+                el.classList.add('phish-found'); phishCount++;
+                document.getElementById('phish-score').innerText = `اكتشاف: ${phishCount}/3`;
+                if(phishCount === 3) showGRes('phish-res', true, "رائع! اكتشفت جميع الثغرات.");
+            }
+        }
+
+        // 6. Virus
+        let vScore=0, vInt, vActive=false;
+        function startVirusGame() {
+            if(vActive) return; vActive=true; vScore=0;
+            document.getElementById('virus-btn').innerText = "فحص...";
+            let cells = document.querySelectorAll('.virus-cell');
+            vInt = setInterval(() => {
+                let c = cells[Math.floor(Math.random()*cells.length)];
+                c.classList.add('virus-active');
+                setTimeout(() => c.classList.remove('virus-active'), 800);
+            }, 1000);
+        }
+        function hitVirus(c) {
+            if(c.classList.contains('virus-active')) {
+                c.classList.remove('virus-active'); vScore++;
+                if(vScore>=5) { clearInterval(vInt); vActive=false; showGRes('virus-res', true, "تم تأمين النظام!"); document.getElementById('virus-btn').innerText = "تم"; }
+            }
+        }
+
+        // 7. Crypto
+        function checkCrypto() {
+            let val = document.getElementById('crypto-input').value.trim();
+            showGRes('crypto-res', val==="كلمة المرور", val==="كلمة المرور" ? "تم الفك بنجاح!" : "محاولة خاطئة.");
+        }
+
+        // 9. Firewall
+        let isBadIP = true;
+        function checkFW(allow) {
+            if(allow && isBadIP) showGRes('fw-res', false, "خطأ! سمحت لـ IP مشبوه.");
+            else if(!allow && isBadIP) showGRes('fw-res', true, "ممتاز! تم حظر الهجوم.");
+            isBadIP = !isBadIP;
+            document.getElementById('fw-ip').innerText = isBadIP ? "IP: 185.15.2.19" : "IP: 192.168.1.10";
+        }
+
+        // 10. 2FA
+        let code2fa = "";
+        function start2FA() {
+            code2fa = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('code-2fa').innerText = code2fa;
+            setTimeout(() => document.getElementById('code-2fa').innerText = "****", 2000);
+        }
+        function verify2FA() {
+            let inVal = document.getElementById('input-2fa').value;
+            showGRes('res-2fa', inVal===code2fa && code2fa!=="", "تم الدخول بنجاح!");
+        }
+
+        // 11. DDoS
+        let ddos = 0, ddosInt;
+        ddosInt = setInterval(() => {
+            ddos += 5; if(ddos>100) ddos=100;
+            document.getElementById('ddos-bar').style.width = ddos+'%';
+            if(ddos===100) showGRes('ddos-res', false, "تعطل الخادم!");
+        }, 1000);
+        function mitigateDDoS() {
+            ddos -= 15; if(ddos<0) ddos=0;
+            if(ddos<20) showGRes('ddos-res', true, "تم تخفيف الحمل.");
+        }
+
+        // 13. Ransomware
+        let rTime = 10, rInt = setInterval(() => {
+            if(rTime>0) { rTime--; document.getElementById('ransom-time').innerText = rTime; }
+            else { clearInterval(rInt); showGRes('ransom-res', false, "تم تشفير ملفاتك!"); }
+        }, 1000);
+        function stopRansom() {
+            if(document.getElementById('ransom-in').value.toUpperCase() === 'ABORT' && rTime>0) {
+                clearInterval(rInt); showGRes('ransom-res', true, "تم إبطال الفدية!");
+            }
+        }
+
+        // 20. Backup Sync
+        let syncPos = 0, syncDir = 1;
+        setInterval(() => {
+            syncPos += 5 * syncDir;
+            if(syncPos>=100 || syncPos<=0) syncDir *= -1;
+            document.getElementById('sync-bar').style.width = syncPos+'%';
+        }, 50);
+        function doSync() {
+            showGRes('g20-res', syncPos>80, syncPos>80 ? "مزامنة ناجحة!" : "فشل، يجب أن يكون المؤشر ممتلئاً.");
+        }
+
+        // 22. Sandbox
+        let sandTimer;
+        function runSand() {
+            document.getElementById('sand-btn').style.display = 'none';
+            document.getElementById('iso-btn').style.display = 'block';
+            sandTimer = setTimeout(() => { showGRes('g22-res', false, "انتشر الفيروس!"); document.getElementById('iso-btn').style.display='none';}, 1500);
+        }
+        function isoSand() {
+            clearTimeout(sandTimer);
+            showGRes('g22-res', true, "تم العزل بسرعة!");
+            document.getElementById('iso-btn').style.display = 'none';
+        }
+
+        // 24. Hash
+        function makeHash() {
+            let txt = document.getElementById('hash-in').value;
+            let hash = Array.from(txt).reduce((s, c) => Math.imul(31 * s + c.charCodeAt(0) | 0, 1), 0);
+            document.getElementById('hash-out').innerText = "0x" + Math.abs(hash).toString(16).padEnd(16, '0');
+        }
+
+        // Matrix Background
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const chars = '01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+        const fontSize = 16; const columns = canvas.width / fontSize;
+        const drops = Array.from({length: columns}).fill(1);
+        setInterval(() => {
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.1)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00d2d3'; ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                ctx.fillText(chars.charAt(Math.floor(Math.random() * chars.length)), i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }, 50);
+
+        // Ripple Effect
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                let ripple = document.createElement('div');
+                ripple.style.position = 'absolute'; ripple.style.width = '20px'; ripple.style.height = '20px';
+                ripple.style.background = 'rgba(255, 255, 255, 0.5)'; ripple.style.borderRadius = '50%';
+                ripple.style.transform = 'translate(-50%, -50%)'; ripple.style.pointerEvents = 'none';
+                let rect = e.target.getBoundingClientRect();
+                ripple.style.left = (e.clientX - rect.left) + 'px'; ripple.style.top = (e.clientY - rect.top) + 'px';
+                ripple.style.animation = 'fadeIn 0.5s reverse';
+                this.appendChild(ripple); setTimeout(() => ripple.remove(), 500);
+            });
+        });
+    </script>
+</body>
+</html>
